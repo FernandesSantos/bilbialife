@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bíblia + Sermão IA | Editor e Assistente</title>
+    <!-- Leaflet CSS e JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- CSS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Estilo para o botão de logout na navbar */
+        .logout-nav-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .logout-nav-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+        }
+        
+        /* Estilo para o botão de login na navbar */
+        .btn-login-nav {
+            background: #2c5e2e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: auto;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .btn-login-nav:hover {
+            background: #1e4220;
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(44, 94, 46, 0.4);
+        }
+        
+        .user-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+        .user-name-nav {
+            color: #f4b942;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar" style="display: flex; align-items: center; flex-wrap: wrap;">
+    <button id="btnLeitura" class="active">📖 Leitura Bíblica</button>
+    <button id="btnEditor">✏️ Editor Manual</button>
+    <button id="btnSermaoIA">🤖 Gerar com IA</button>
+    <button id="btnAssistente">💬 Assistente IA</button>
+    <button id="btnSuperEstudo">🧠 Super IA</button>
+    <button id="btnApologetica">📜 Fé Racional</button>
+    <button id="btnEstudoPentecostal">🔥 Estudo Pentecostal</button>
+    <button id="btnMeusSermoes">📚 Meus Sermões</button>
+    <button id="btnMapas">🗺️ Mapas Bíblicos</button>
+    
+    <!-- Botão de Login (só aparece quando NÃO logado) -->
+    <button id="btnLoginNav" class="btn-login-nav" style="display: none;">
+        🔐 Entrar
+    </button>
+    
+    <!-- Status do usuário e botão de logout na navbar -->
+    <div class="user-status" id="userStatusNav" style="display: none;">
+        <span class="user-name-nav" id="navUserName"></span>
+        <button id="btnLogoutNav" class="logout-nav-btn" title="Sair da conta">
+            🚪 Sair
+        </button>
+    </div>
+</div>
+
+<div style="display: flex; justify-content: flex-end; gap: 10px; margin: 10px 20px;">
+    <button id="btnDarkMode" class="btn-icon">🌙 Modo Escuro</button>
+    <button id="btnStats" class="btn-icon">📊 Estatísticas</button>
+</div>
+
+<div class="container">
+    <!-- SEÇÃO LOGIN -->
+    <div id="loginSection" class="section active">
+        <div class="card" style="max-width: 400px; margin: 0 auto;">
+            <h2>🔐 Bem-vindo à Bíblia Life</h2>
+            <p style="text-align: center; margin-bottom: 20px;">Faça login para acessar seus sermões</p>
+            
+            <div id="formLogin">
+                <div class="form-group">
+                    <input type="email" id="loginEmail" placeholder="Email" style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="loginSenha" placeholder="Senha" style="width: 100%;">
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <button id="btnLogin" style="flex: 1;">Entrar</button>
+                    <button id="btnMostrarRegistro" class="btn-outline" style="flex: 1;">Criar conta</button>
+                </div>
+            </div>
+            
+            <div id="formRegistro" style="display: none;">
+                <div class="form-group">
+                    <input type="text" id="regNome" placeholder="Nome completo" style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <input type="email" id="regEmail" placeholder="Email" style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="regSenha" placeholder="Senha" style="width: 100%;">
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <button id="btnRegistrar" style="flex: 1;">Registrar</button>
+                    <button id="btnVoltarLogin" class="btn-outline" style="flex: 1;">Voltar</button>
+                </div>
+            </div>
+            
+            <div id="infoUsuario" style="display: none; text-align: center;">
+                <p>✅ Logado como: <strong id="usuarioNome"></strong></p>
+                <button id="btnLogout" class="btn-outline" style="background: #dc3545; color: white;">🚪 Sair</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- LEITURA BÍBLICA -->
+    <div id="leituraSection" class="section">
+        <div class="card">
+            <h2>📖 Escolha um livro e capítulo</h2>
+            <div class="form-group">
+                <div style="flex:2"><label>Livro:</label><select id="livroSelect" style="width:100%"><option>Carregando...</option></select></div>
+                <div style="flex:1"><label>Capítulo:</label><select id="capituloSelect" style="width:100%" disabled><option>Selecione um livro</option></select></div>
+                <div><button id="btnCarregarCap">Carregar Capítulo</button></div>
+                <div><button id="btnInserirSelecionados" class="btn-outline">📎 Inserir selecionados no editor</button></div>
+            </div>
+            <div class="form-group">
+                <div style="flex:1">
+                    <label>📖 Versão da Bíblia:</label>
+                    <select id="versaoSelect" style="width:100%">
+                        <option value="acf">Almeida Corrigida Fiel (ACF)</option>
+                        <option value="aa">Almeida Atualizada (AA)</option>
+                        <option value="nvi">Nova Versão Internacional (NVI)</option>
+                        <option value="kjv">King James Version (KJV) - English</option> 
+                    </select>
+                </div>
+            </div>
+            <div id="bibliaConteudo" class="bible-text">Selecione um livro e capítulo e marque os versículos.</div>
+        </div>
+    </div>
+
+    <!-- EDITOR MANUAL -->
+    <div id="editorSection" class="section">
+        <div class="card">
+            <h2>✏️ Editor de Sermão (Manual)</h2>
+            <div class="form-group">
+                <input type="text" id="buscaTermo" placeholder="Ex: tudo posso naquele que me fortalece" style="flex:2">
+                <button id="btnBuscar">🔍 Buscar Versículos</button>
+                <button id="btnLimparBusca" class="btn-outline">🗑️ Limpar busca</button>
+            </div>
+            <div id="resultadosBusca" class="bible-text resultado-busca" style="display:none;"></div>
+            <div class="form-group">
+                <input type="text" id="sermaoTitulo" placeholder="Título do sermão" style="flex:2">
+                <input type="text" id="sermaoRef" placeholder="Referência (opcional)" style="flex:1">
+                <button id="btnSalvarSermaoServidor" class="btn-outline">💾 Salvar (novo)</button>
+                <button id="btnAtualizarSermao" class="btn-outline" style="display:none;">✏️ Atualizar</button>
+            </div>
+            <div id="sermaoConteudo" style="height: 400px; background: white;"></div>
+            <div class="button-group">
+                <button id="btnLimparEditor">Limpar</button>
+                <button id="btnCarregarParaEditor" class="btn-outline">Carregar sermão salvo...</button>
+                <button id="btnImprimirEditor" class="btn-outline">🖨️ Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GERAR COM IA -->
+    <div id="sermaoIASection" class="section">
+        <div class="card">
+            <h2>🤖 Gerar Esboço com IA (Rápido)</h2>
+            <div class="form-group">
+                <input type="text" id="refInput" placeholder="Jeremias 29:11" style="flex:2">
+                <button id="btnGerarSermao">Gerar</button>
+            </div>
+            <div id="sermaoResultado" class="sermao-output"></div>
+            <div class="button-group" id="botoesSermaoIA" style="display: none;">
+                <button id="btnSalvarIAServidor" class="btn-outline">💾 Salvar no Servidor</button>
+                <button id="btnImprimirIA" class="btn-outline">🖨️ Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSISTENTE IA -->
+    <div id="assistenteSection" class="section">
+        <div class="card">
+            <h2>💬 Assistente para Criar Sermão Personalizado</h2>
+            <div id="chatArea" class="bible-text" style="height: 300px; overflow-y: auto;"></div>
+            <div class="form-group">
+                <input type="text" id="chatInput" placeholder="Digite sua resposta..." style="flex:1">
+                <button id="btnEnviarChat">Enviar</button>
+            </div>
+            <div class="button-group" id="botoesAssistente" style="display: none;">
+                <button id="btnSalvarAssistenteServidor" class="btn-outline">💾 Salvar no Servidor</button>
+                <button id="btnImprimirAssistente" class="btn-outline">🖨️ Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUPER IA - ESTUDO BÍBLICO AVANÇADO -->
+    <div id="estudoSuperSection" class="section">
+        <div class="card">
+            <h2>🧠 Super IA - Estudo Bíblico Avançado</h2>
+            <div style="background: #e8e0d0; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <p style="margin: 0; font-style: italic;">
+                    🤖 <strong>IA com conhecimento em:</strong> Hebraico/Grego • Física Quântica • Cosmologia • Paleontologia • 
+                    Teologia Sistemática • Arqueologia • Genética • Filosofia
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <div style="flex:1">
+                    <label>📖 Livro:</label>
+                    <select id="superLivro" style="width:100%">
+                        <option>Carregando livros...</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>📑 Capítulo:</label>
+                    <select id="superCapitulo" style="width:100%" disabled>
+                        <option>Selecione um livro</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>🔢 Versículo:</label>
+                    <select id="superVersiculo" style="width:100%" disabled>
+                        <option>Selecione um capítulo</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="btnSuperCarregar" class="btn-outline">📖 Carregar</button>
+                </div>
+            </div>
+            
+            <div id="superVersiculoDisplay" style="display: none; background: #e8f0e8; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <strong>📖 Versículo selecionado:</strong>
+                <p id="superVersiculoTexto" style="margin-top: 10px; font-style: italic;"></p>
+            </div>
+            
+            <div class="form-group">
+                <textarea id="perguntaSuper" rows="3" placeholder="Ex: Explique Gênesis 1:1 em hebraico e compare com o Big Bang. O que a física quântica nos diz sobre a criação?" style="flex:3; resize: vertical;"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <button id="btnSuperPerguntar" style="background: #6a1b9a;">🔬 Perguntar ao Super IA</button>
+                <button id="btnSuperLimpar" class="btn-outline">🗑️ Limpar</button>
+            </div>
+            
+            <div id="superResposta" style="display: none; background: #1a1a2e; color: #eee; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <div id="superRespostaConteudo"></div>
+            </div>
+            
+            <div class="button-group" id="superBotoes" style="display: none;">
+                <button id="btnSuperCopiar" class="btn-outline">📋 Copiar Resposta</button>
+                <button id="btnSuperExportar" class="btn-outline">📄 Exportar Estudo</button>
+                <button id="btnSuperFalar" class="btn-outline">🔊 Ouvir Resposta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ESTUDO PENTECOSTAL - BÍBLIA DE ESTUDO -->
+    <div id="estudoPentecostalSection" class="section">
+        <div class="card">
+            <h2>🔥 Bíblia de Estudo Pentecostal</h2>
+            <div style="background: #fef5e0; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <p style="margin: 0; font-style: italic;">
+                    📘 <strong>Baseada na obra de Donald C. Stamps</strong> • Notas de estudo • ThemeFinders • Referências cruzadas
+                </p>
+                <p style="margin-top: 10px; font-size: 0.9rem;">
+                    🔥 <strong>Temas Pentecostais:</strong> Batismo no Espírito Santo, Dons Espirituais, Cura Divina, Santidade, Guerra Espiritual, Missões
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <div style="flex:1">
+                    <label>📖 Livro:</label>
+                    <select id="pentecostalLivro" style="width:100%">
+                        <option>Carregando livros...</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>📑 Capítulo:</label>
+                    <select id="pentecostalCapitulo" style="width:100%" disabled>
+                        <option>Selecione um livro</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>🔢 Versículo:</label>
+                    <select id="pentecostalVersiculo" style="width:100%" disabled>
+                        <option>Selecione um capítulo</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="btnPentecostalCarregar" class="btn-outline">📖 Carregar</button>
+                </div>
+            </div>
+            
+            <div id="pentecostalVersiculoDisplay" style="display: none; background: #e8f0e8; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <strong>📖 Versículo:</strong>
+                <p id="pentecostalVersiculoTexto" style="margin-top: 10px; font-style: italic;"></p>
+            </div>
+            
+            <!-- Nota de Estudo Pentecostal -->
+            <div id="notaEstudo" style="display: none; background: #fff8e0; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #f4b942;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <span style="font-size: 1.5rem;">📘</span>
+                    <strong style="color: #2c5e2e;">Nota de Estudo Pentecostal</strong>
+                    <span id="notaTema" class="tag"></span>
+                </div>
+                <p id="notaConteudo" style="margin-bottom: 10px; line-height: 1.6;"></p>
+                <div id="notaReferencias" style="font-size: 0.9rem; color: #666; margin-top: 10px;"></div>
+                <div class="button-group" style="margin-top: 15px;">
+                    <button id="btnInserirNota" class="btn-outline">📝 Inserir nota no sermão</button>
+                    <button id="btnBuscarTemas" class="btn-outline">🔍 Buscar por tema</button>
+                </div>
+            </div>
+            
+            <!-- Temas Pentecostais (ThemeFinders) -->
+            <div id="temasContainer" style="margin-top: 20px;">
+                <h3>🔥 Temas Pentecostais (ThemeFinders)</h3>
+                <div id="listaTemas" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+            </div>
+            
+            <!-- Versículos por tema -->
+            <div id="versiculosPorTema" style="display: none; margin-top: 20px;">
+                <h3>📖 Versículos relacionados</h3>
+                <div id="listaVersiculosTema" class="bible-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APOLOGÉTICA RACIONAL -->
+    <div id="apologeticaSection" class="section">
+        <div class="card">
+            <h2>🧠 Fé Racional em Cristo</h2>
+            <div style="background: #e8e0d0; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <p style="margin: 0; font-style: italic;">
+                    "Venham, vamos nos reunir para discutir isso racionalmente" - Isaías 1:18 (paráfrase)
+                </p>
+                <p style="margin-top: 10px; font-size: 0.9rem;">
+                    🤔 <strong>Fé Racional</strong> = crer com base em evidências históricas, arqueológicas, textuais e filosóficas.
+                    Não "salto no escuro", mas confiança fundamentada em fatos.
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <div style="flex:1">
+                    <label>📚 Tópico:</label>
+                    <select id="topicoSelect" style="width:100%">
+                        <option value="geral">🔍 Pergunta geral</option>
+                        <option value="historicidade">📜 Historicidade de Jesus</option>
+                        <option value="ressurreicao">✝️ Evidências da Ressurreição</option>
+                        <option value="manuscritos">📖 Confiabilidade dos manuscritos</option>
+                        <option value="arqueologia">🏛️ Arqueologia bíblica</option>
+                        <option value="cosmologia">🌌 Big Bang e Gênesis</option>
+                        <option value="fine-tuning">⚛️ Fine-tuning do universo</option>
+                        <option value="moral">⚖️ Argumento moral</option>
+                        <option value="sofrimento">😔 Problema do sofrimento</option>
+                        <option value="doutrinas">📚 Desenvolvimento doutrinário</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <textarea id="perguntaApologetica" rows="4" placeholder="Ex: Quais as evidências históricas fora da Bíblia de que Jesus existiu? Como explicar a ressurreição como evento histórico? O que a arqueologia confirma sobre o Êxodo?" style="flex:3; resize: vertical;"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <button id="btnBuscarEvidencias" style="background: #2c5e2e;">🔬 Buscar Evidências</button>
+                <button id="btnLimparApologetica" class="btn-outline">🗑️ Limpar</button>
+                <button id="btnExemplosRapidos" class="btn-outline">💡 Exemplos Rápidos</button>
+            </div>
+            
+            <div id="respostaApologetica" style="display: none; background: #1a1a1a; color: #e0e0e0; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <div id="apologeticaConteudo"></div>
+            </div>
+            
+            <div class="button-group" id="apologeticaBotoes" style="display: none;">
+                <button id="btnApologeticaCopiar" class="btn-outline">📋 Copiar Resposta</button>
+                <button id="btnApologeticaExportar" class="btn-outline">📄 Exportar</button>
+                <button id="btnApologeticaFalar" class="btn-outline">🔊 Ouvir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEUS SERMÕES -->
+    <div id="meusSermoesSection" class="section">
+        <div class="card">
+            <h2>📚 Sermões Salvos no Servidor</h2>
+            <div id="listaSermoes" class="lista-sermoes">Carregando...</div>
+        </div>
+    </div>
+
+    <!-- MAPAS BÍBLICOS -->
+    <div id="mapaSection" class="section">
+        <div class="card">
+            <h2>🗺️ Mapas Bíblicos Interativos</h2>
+            <p style="margin-bottom: 15px; color: #666;">Explore os lugares onde Jesus, Paulo e os profetas caminharam</p>
+            
+            <div class="form-group">
+                <div style="flex:2">
+                    <label>📌 Escolha o mapa:</label>
+                    <select id="mapaSelect" style="width: 100%; padding: 10px;">
+                        <option value="paulo">✝️ Viagens de Paulo</option>
+                        <option value="jesus">🌟 Vida de Jesus</option>
+                        <option value="exodo">🏜️ Êxodo do Egito</option>
+                        <option value="tribos">🕎 12 Tribos de Israel</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="btnCarregarMapa" class="btn-outline">🗺️ Carregar Mapa</button>
+                </div>
+            </div>
+            
+            <div id="mapaBiblico" style="height: 500px; border-radius: 12px; margin-top: 10px; background: #e8e0d0;"></div>
+            
+            <div id="mapaInfo" class="bible-text" style="margin-top: 15px; display: none;">
+                <strong>📍 Informações:</strong>
+                <p id="mapaInfoTexto">Clique em qualquer marcador para ver detalhes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/app.js"></script>
+<script>
+// Service Worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('Service Worker registrado!', reg))
+            .catch(err => console.log('Erro:', err));
+    });
+}
+</script>
+</body>
+</html>

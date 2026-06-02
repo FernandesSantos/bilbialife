@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Gerar Ícones - Bíblia Life (Transparente)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #2c5e2e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #2c5e2e;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .preview {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            padding: 20px;
+            background: repeating-linear-gradient(
+                45deg,
+                #ccc 0px,
+                #ccc 2px,
+                #e0e0e0 2px,
+                #e0e0e0 8px
+            );
+            border-radius: 15px;
+        }
+        
+        .preview-item {
+            text-align: center;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        .preview-item canvas {
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .preview-item p {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        button {
+            background: #2c5e2e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            background: #1e4220;
+            transform: scale(1.02);
+        }
+        
+        .btn-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .btn-download {
+            background: #f4b942;
+            color: #1a1a1a;
+        }
+        
+        .btn-download:hover {
+            background: #e0a82e;
+        }
+        
+        .info {
+            background: #e8f0e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .info h3 {
+            color: #2c5e2e;
+            margin-bottom: 10px;
+        }
+        
+        .info code {
+            background: #ddd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Bíblia Life</h1>
+        <p class="subtitle">Gerador de Ícones (Fundo Transparente)</p>
+        
+        <div class="preview" id="preview"></div>
+        
+        <div class="btn-group">
+            <button id="btnGerarTodos">🎨 Gerar Todos os Ícones</button>
+            <button id="btnBaixarTodos" class="btn-download">📦 Baixar Todos os Ícones</button>
+        </div>
+        
+        <div class="info">
+            <h3>📱 Ícones com fundo transparente</h3>
+            <p>Os ícones terão apenas o símbolo da Bíblia 📖 sem fundo, perfeito para usar em qualquer lugar!</p>
+            <p><strong>📁 Os ícones devem ser salvos na pasta:</strong> <code>public/icons/</code></p>
+            <p>💡 <strong>Dica:</strong> O fundo quadriculado na prévia indica transparência.</p>
+        </div>
+    </div>
+
+    <script>
+        // Configurações
+        const tamanhos = [72, 96, 128, 144, 152, 192, 384, 512];
+        const corPrincipal = '#2c5e2e';
+        const corDestaque = '#f4b942';
+        
+        // Função para gerar o ícone (fundo transparente)
+        function gerarIcone(tamanho) {
+            const canvas = document.createElement('canvas');
+            canvas.width = tamanho;
+            canvas.height = tamanho;
+            const ctx = canvas.getContext('2d');
+            
+            // Fundo TRANSPARENTE (não desenha nada)
+            // ctx.clearRect(0, 0, tamanho, tamanho); - já está transparente
+            
+            // Desenhar a Bíblia 📖
+            ctx.font = `${tamanho * 0.8}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+            ctx.fillStyle = corPrincipal;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('📖', tamanho / 2, tamanho / 2);
+            
+            // Pequeno detalhe decorativo (opcional - um ponto dourado)
+            ctx.beginPath();
+            ctx.arc(tamanho * 0.85, tamanho * 0.15, tamanho * 0.05, 0, 2 * Math.PI);
+            ctx.fillStyle = corDestaque;
+            ctx.fill();
+            
+            return canvas;
+        }
+        
+        // Mostrar prévia
+        function mostrarPrevia() {
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '';
+            
+            // Mostrar apenas alguns tamanhos para prévia
+            const prevTamanhos = [72, 192, 512];
+            
+            prevTamanhos.forEach(tamanho => {
+                const canvas = gerarIcone(tamanho);
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = `
+                    <canvas width="${tamanho}" height="${tamanho}" style="width:100px; height:100px;"></canvas>
+                    <p>${tamanho}x${tamanho}</p>
+                `;
+                const ctx = div.querySelector('canvas').getContext('2d');
+                ctx.drawImage(canvas, 0, 0, tamanho, tamanho, 0, 0, 100, 100);
+                preview.appendChild(div);
+            });
+        }
+        
+        // Baixar um ícone
+        function baixarIcone(tamanho) {
+            const canvas = gerarIcone(tamanho);
+            const link = document.createElement('a');
+            link.download = `icon-${tamanho}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // Baixar todos os ícones
+        async function baixarTodos() {
+            for (const tamanho of tamanhos) {
+                await new Promise(resolve => {
+                    setTimeout(() => {
+                        baixarIcone(tamanho);
+                        resolve();
+                    }, 300);
+                });
+            }
+            alert('✅ Todos os ícones foram baixados! Verifique sua pasta de Downloads.');
+        }
+        
+        // Eventos
+        document.getElementById('btnGerarTodos').addEventListener('click', () => {
+            mostrarPrevia();
+            alert('✅ Ícones gerados na prévia! Clique em "Baixar Todos" para salvar.');
+        });
+        
+        document.getElementById('btnBaixarTodos').addEventListener('click', baixarTodos);
+        
+        // Inicializar
+        mostrarPrevia();
+    </script>
+</body>
+</html>
